@@ -1,0 +1,89 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum Verdict { 
+  ACCEPTED
+  WRONG_ANSWER 
+  TIME_LIMIT 
+  MEMORY_LIMIT 
+  RUNTIME_ERROR 
+  COMPILE_ERROR 
+}
+
+model User {
+  id                 String  @id  @default(uuid())
+  username           String  @unique
+  email              String  @unique
+  passwordHash       String
+  createdAt          DateTime @default(now())
+  submissions        Submission[]
+  userTopicStats     UserTopicStats[]
+}
+
+model Problem {
+  id                  String @id @default(uuid())
+  problemStatement    String
+  ProblemTitle        String
+  topics              String[]
+  difficulty          Difficulty
+  constraints         String
+  testCase            String
+
+  submissions         Submission[]
+  createdAt           DateTime @default(now())
+}
+
+model Submission {
+  id                 String @id @default(uuid())
+  userId             String
+  user               User @relation(fields:[userId], references: [id], onDelete: Cascade)
+
+  problemId          String
+  problem            Problem @relation(fields:[problemId], references: [id])
+
+  code               String
+  language           String
+  Verdict            Verdict
+
+  passedCases        Int
+  totalcases         Int
+
+  createdAt          DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([problemId])
+
+}
+
+model UserTopicStats {
+  id                 String @id @default(uuid())
+
+  userId             String
+  user               User @relation(fields: [userId], references: [id])
+
+  topic              String
+  totalAttempts      Int  @default(0)
+  passedAttempts     Int  @default(0)
+
+  lastAttempt        DateTime @default(now())
+
+  @@index([userId, topic])
+
+}

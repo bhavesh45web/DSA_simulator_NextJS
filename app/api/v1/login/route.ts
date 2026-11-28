@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 
 import {prisma} from "@/lib/prisma";
 
-const JWT_TOKEN = process.env.JWT_TOKEN as string;
+const JWT_SECRET = process.env.JWT_TOKEN as string;
 
 export async function POST(req: NextRequest){
 
@@ -36,7 +36,7 @@ try {
         );
     }
 
-    const checkPassword = await bcryptjs.compare(password, ifExist.password);
+    const checkPassword = await bcryptjs.compare(password, ifExist.passwordHash);
 
     if(!checkPassword) {
         return NextResponse.json({
@@ -47,7 +47,7 @@ try {
         );
     }
 
-    const token = jwt.sign({userId: ifExist.id, username: username}, JWT_TOKEN, {expiresIn: "1h"});
+    const token = jwt.sign({userId: ifExist.id, username: username}, JWT_SECRET, {expiresIn: "1h"});
 
     return NextResponse.json({
         succeed: true,

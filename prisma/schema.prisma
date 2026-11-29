@@ -38,16 +38,22 @@ model User {
 }
 
 model Problem {
-  id                  String @id @default(uuid())
-  problemStatement    String
-  ProblemTitle        String
-  topics              String[]
-  difficulty          Difficulty
-  constraints         String
-  testCase            String
+  id                 String @id @default(uuid())
+  statement          String
+  title              String
+  topics             String[]
+  difficulty         Difficulty
+  constraints        String
+  testCase           Json
 
-  submissions         Submission[]
-  createdAt           DateTime @default(now())
+  referenceSolution  String
+  optimalBigO        String
+  embedding          Unsupported("vector(768)")?
+
+  submissions        Submission[]
+  createdAt          DateTime @default(now())
+
+  @@index([difficulty])
 }
 
 model Submission {
@@ -60,10 +66,17 @@ model Submission {
 
   code               String
   language           String
-  Verdict            Verdict
+
+  succeed            Boolean
+  hintsUsed          Boolean
+  
+  runtimeMS          Int
+  memoryKB           Int
+
+  verdict            Verdict
 
   passedCases        Int
-  totalcases         Int
+  totalCases         Int
 
   createdAt          DateTime @default(now())
 
@@ -76,14 +89,16 @@ model UserTopicStats {
   id                 String @id @default(uuid())
 
   userId             String
-  user               User @relation(fields: [userId], references: [id])
+  user               User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   topic              String
   totalAttempts      Int  @default(0)
   passedAttempts     Int  @default(0)
 
-  lastAttempt        DateTime @default(now())
+  masteryScore       Float @default(0)
 
-  @@index([userId, topic])
+  lastPractisedAt    DateTime @default(now())
+
+  @@unique([userId, topic])
 
 }

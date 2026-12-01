@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 
 import {prisma} from "@/lib/prisma";
 
-const JWT_SECRET = process.env.JWT_TOKEN as string;
+const JWT_SECRET = process.env.JWT_SECRET as string;
 
 export async function POST(req: NextRequest){
 

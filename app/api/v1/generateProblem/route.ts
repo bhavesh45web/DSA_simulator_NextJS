@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import Groq from "groq-sdk";
+
+import { authMiddleware } from "@/lib/authMiddleware";
+
 const GROQ_KEY = process.env.GROQ_KEY;
 
 const client = new Groq({
@@ -8,7 +11,13 @@ const client = new Groq({
 
 export async function POST(req: NextRequest) {
 
-try{
+  const payload : any = authMiddleware(req);
+
+  if(payload instanceof NextResponse) return payload;
+
+
+  try{
+
     const body = await req.json();
 
     const {topics, difficulty} = body;

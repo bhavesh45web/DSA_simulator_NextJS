@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 
 import {prisma} from "@/lib/prisma";
 
-const JWT_SECRET = process.env.JWT_TOKEN as string;
+const JWT_SECRET = process.env.JWT_SECRET as string;
 
 export async function POST(req: NextRequest){
 
@@ -12,7 +12,7 @@ try {
     
     const {username, email, password} = await req.json();
 
-    if(!username || !email || !password){
+    if(!email || !password){
         return NextResponse.json({
             msg : "Credentials are missing"
         },
@@ -59,8 +59,10 @@ try {
 
 }
 
-    catch(err){
-        console.log("Error message : " + err);
+    catch(err: any){
+        console.error("Error message : " + err.message);
+        console.error("Error message : " + err?.meta);
+        console.error("Error message : " + err?.code);
 
         return NextResponse.json({
             msg: "Server problem"

@@ -1,3 +1,6 @@
+-- CreateExtension
+CREATE EXTENSION IF NOT EXISTS "vector";
+
 -- CreateEnum
 CREATE TYPE "Difficulty" AS ENUM ('EASY', 'MEDIUM', 'HARD');
 
@@ -18,12 +21,15 @@ CREATE TABLE "User" (
 -- CreateTable
 CREATE TABLE "Problem" (
     "id" TEXT NOT NULL,
-    "problemStatement" TEXT NOT NULL,
-    "ProblemTitle" TEXT NOT NULL,
+    "description" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
     "topics" TEXT[],
     "difficulty" "Difficulty" NOT NULL,
     "constraints" TEXT NOT NULL,
-    "testCase" TEXT NOT NULL,
+    "testcases" JSONB NOT NULL,
+    "embedding" vector(768),
+    "referenceSolution" TEXT NOT NULL,
+    "optimalBigO" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Problem_pkey" PRIMARY KEY ("id")
@@ -36,9 +42,13 @@ CREATE TABLE "Submission" (
     "problemId" TEXT NOT NULL,
     "code" TEXT NOT NULL,
     "language" TEXT NOT NULL,
-    "Verdict" "Verdict" NOT NULL,
+    "succeed" BOOLEAN NOT NULL,
+    "hintsUsed" BOOLEAN NOT NULL,
+    "runtimeMS" INTEGER NOT NULL,
+    "memoryKB" INTEGER NOT NULL,
+    "verdict" "Verdict" NOT NULL,
     "passedCases" INTEGER NOT NULL,
-    "totalcases" INTEGER NOT NULL,
+    "totalCases" INTEGER NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Submission_pkey" PRIMARY KEY ("id")
@@ -51,7 +61,8 @@ CREATE TABLE "UserTopicStats" (
     "topic" TEXT NOT NULL,
     "totalAttempts" INTEGER NOT NULL DEFAULT 0,
     "passedAttempts" INTEGER NOT NULL DEFAULT 0,
-    "lastAttempt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "masteryScore" DOUBLE PRECISION NOT NULL DEFAULT 0,
+    "lastPractisedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "UserTopicStats_pkey" PRIMARY KEY ("id")
 );
@@ -63,13 +74,16 @@ CREATE UNIQUE INDEX "User_username_key" ON "User"("username");
 CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
 
 -- CreateIndex
+CREATE INDEX "Problem_difficulty_idx" ON "Problem"("difficulty");
+
+-- CreateIndex
 CREATE INDEX "Submission_userId_createdAt_idx" ON "Submission"("userId", "createdAt");
 
 -- CreateIndex
 CREATE INDEX "Submission_problemId_idx" ON "Submission"("problemId");
 
 -- CreateIndex
-CREATE INDEX "UserTopicStats_userId_topic_idx" ON "UserTopicStats"("userId", "topic");
+CREATE UNIQUE INDEX "UserTopicStats_userId_topic_key" ON "UserTopicStats"("userId", "topic");
 
 -- AddForeignKey
 ALTER TABLE "Submission" ADD CONSTRAINT "Submission_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -78,4 +92,4 @@ ALTER TABLE "Submission" ADD CONSTRAINT "Submission_userId_fkey" FOREIGN KEY ("u
 ALTER TABLE "Submission" ADD CONSTRAINT "Submission_problemId_fkey" FOREIGN KEY ("problemId") REFERENCES "Problem"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "UserTopicStats" ADD CONSTRAINT "UserTopicStats_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "UserTopicStats" ADD CONSTRAINT "UserTopicStats_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

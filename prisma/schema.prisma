@@ -6,10 +6,12 @@
 generator client {
   provider = "prisma-client"
   output   = "./generated/prisma"
+  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
   provider = "postgresql"
+  extensions = [vector]
 }
 
 enum Difficulty {
@@ -39,16 +41,16 @@ model User {
 
 model Problem {
   id                 String @id @default(uuid())
-  statement          String
+  description        String
   title              String
   topics             String[]
   difficulty         Difficulty
   constraints        String
-  testCase           Json
+  testcases          Json
 
+  embedding          Unsupported("vector(768)")?
   referenceSolution  String
   optimalBigO        String
-  embedding          Unsupported("vector(768)")?
 
   submissions        Submission[]
   createdAt          DateTime @default(now())

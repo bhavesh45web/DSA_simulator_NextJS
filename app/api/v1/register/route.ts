@@ -51,8 +51,10 @@ try {
     );
 
 }
-    catch(err){
-        console.log("Error message : " + err);
+    catch(err: any){
+        console.error("Error message : " + err);
+         console.error("Error message : " + err?.meta);
+         console.error("Error message : " + err?.code);
 
         return NextResponse.json({
             msg: "Server problem"

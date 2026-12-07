@@ -40,7 +40,6 @@ export default function AuthPanel() {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          credentials: "include",
           body: JSON.stringify(body),
         }
       );
@@ -51,12 +50,8 @@ export default function AuthPanel() {
         return;
       }
 
-      if (mode === "signup") {
-        setMode("login");
-        setNotice("Account created. Log in to continue.");
-      } else {
-        router.push("/dashboard");
-      }
+      localStorage.setItem("token", data.token);
+      router.push("/api/dashboard");
     } catch {
       setError("Could not reach the server. Check your connection and try again.");
     } finally {

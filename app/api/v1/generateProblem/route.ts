@@ -26,7 +26,7 @@ try {
     const userPrompt = `Difficulty ${difficulty}, Topics: ${topics.join(", ")}.Please generate a problem statement based on the provided difficulty level and topics.`;
 
         const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         contents : userPrompt,
         config : {
             systemInstruction : systemPrompt,
@@ -45,23 +45,22 @@ try {
 
     const result = problemResponseSchema.safeParse(raw);
 
+
     if(!result.success) {
         return NextResponse.json({ msg: "Model output failed zod validation" }, { status: 502 });
     }
 
-
+    console.log(result);
 
     return NextResponse.json({
         msg : "problem generation succeed",
-        output : result
+        output : result.data
     },
         {status : 200}
     );
 }
     catch(err: any) {
         console.error("Error message : " + err);
-         console.error("Error message : " + err?.meta);
-         console.error("Error message : " + err?.code);
         
         return NextResponse.json({
             msg : "Unknown server problem"
@@ -69,5 +68,4 @@ try {
             {status : 500}
         );
     }
-
 }
